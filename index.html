@@ -1,0 +1,405 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>迦勒底规划室 · 国服 B 服圣晶石与素材规划</title>
+<meta name="description" content="FGO 国服 B 服圣晶石、素材与体力规划工具：千里眼卡池、攒石来源拆解、素材效率与 AP 预算。" />
+<link rel="stylesheet" href="styles.css" />
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cpath d='M32 4 40 24 60 32 40 40 32 60 24 40 4 32 24 24Z' fill='%235eb8ff'/%3E%3C/svg%3E" />
+</head>
+<body>
+<div class="bg-stars" aria-hidden="true"></div>
+<div class="bg-glow" aria-hidden="true"></div>
+
+<header class="topbar">
+  <a class="brand" href="#" data-tab="dashboard">
+    <span class="brand-mark" aria-hidden="true">
+      <svg viewBox="0 0 48 48"><path d="M24 3 30 18 45 24 30 30 24 45 18 30 3 24 18 18Z" fill="currentColor"/><circle cx="24" cy="24" r="5" fill="#07111f"/></svg>
+    </span>
+    <span class="brand-text">
+      <strong>迦勒底规划室</strong>
+      <small>CHALDEA · CN PLANNER</small>
+    </span>
+  </a>
+
+  <nav class="tabs" aria-label="主导航">
+    <button class="tab is-active" data-tab="dashboard">总览</button>
+    <button class="tab" data-tab="quartz">攒石</button>
+    <button class="tab" data-tab="materials">素材</button>
+    <button class="tab" data-tab="ap">体力</button>
+    <button class="tab" data-tab="sim">模拟</button>
+    <button class="tab" data-tab="about">数据</button>
+  </nav>
+
+  <div class="topbar-right">
+    <span class="server-badge"><i></i>国服 B 服</span>
+    <button class="servant-chip" id="btnServant" type="button">
+      <img id="topFace" alt="" />
+      <span id="topName">选择从者</span>
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m7 10 5 5 5-5" fill="none" stroke="currentColor" stroke-width="2"/></svg>
+    </button>
+  </div>
+</header>
+
+<main class="wrap">
+  <!-- 总览 -->
+  <section class="view is-active" id="view-dashboard" data-view="dashboard">
+    <div class="hero panel">
+      <div class="hero-main">
+        <div class="hero-portrait">
+          <img id="heroFace" alt="从者立绘" />
+          <div class="rarity" id="heroRarity">★★★★★</div>
+        </div>
+        <div class="hero-copy">
+          <div class="eyebrow">当前规划对象</div>
+          <h1 id="heroName">摩根</h1>
+          <div class="hero-tags">
+            <span class="tag" id="heroClass">Berserker</span>
+            <span class="tag ghost" id="heroSource">内置数据</span>
+            <span class="tag ghost" id="heroOffset">千里眼 +12 月</span>
+            <a class="tag ghost" id="heroLink" href="#" target="_blank" rel="noreferrer noopener">Mooncell 资料 ↗</a>
+          </div>
+          <p class="hero-note" id="heroNote">选择从者后，自动读取最近的千里眼卡池、素材需求与最优 Free 本。</p>
+          <div class="hero-actions">
+            <button class="btn primary" data-tab="quartz">查看攒石计划</button>
+            <button class="btn" id="btnChangeServant" type="button">更换从者</button>
+          </div>
+        </div>
+      </div>
+      <div class="hero-metrics">
+        <div class="metric">
+          <span class="metric-label">距最近 UP 池</span>
+          <strong id="metricDays">—</strong>
+          <small id="metricBanner">读取中</small>
+        </div>
+        <div class="metric">
+          <span class="metric-label">届时可攒圣晶石</span>
+          <strong id="metricStones">—</strong>
+          <small>含现有与全部来源</small>
+        </div>
+        <div class="metric">
+          <span class="metric-label">可抽次数</span>
+          <strong id="metricPulls">—</strong>
+          <small>按 30 石十一连折算</small>
+        </div>
+        <div class="metric">
+          <span class="metric-label">至少一宝概率</span>
+          <strong id="metricChance">—</strong>
+          <small id="metricChanceNote">单 UP 0.8%</small>
+        </div>
+      </div>
+    </div>
+
+    <div class="grid two">
+      <div class="panel">
+        <div class="panel-head">
+          <h2>圣晶石累积曲线</h2>
+          <span class="hint" id="chartHint">到最近 UP 池</span>
+        </div>
+        <div class="chart-wrap">
+          <svg id="stoneChart" viewBox="0 0 640 240" role="img" aria-label="圣晶石累积曲线"></svg>
+          <div class="chart-legend" id="sourceLegend"></div>
+        </div>
+      </div>
+
+      <div class="panel">
+        <div class="panel-head">
+          <h2>最近的千里眼卡池</h2>
+          <button class="link" data-tab="quartz">全部</button>
+        </div>
+        <div class="mini-banners" id="dashBanners">
+          <div class="empty">正在读取卡池…</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="grid two">
+      <div class="panel">
+        <div class="panel-head">
+          <h2>素材完成度</h2>
+          <span class="hint" id="matProgressHint">灵基 + 技能 310</span>
+        </div>
+        <div class="progress-block" id="dashMaterials">
+          <div class="empty">选择从者后显示</div>
+        </div>
+      </div>
+      <div class="panel tips">
+        <div class="panel-head"><h2>今日建议</h2></div>
+        <ul id="dailyTips">
+          <li>先确定最近一个 UP 池，再倒推每周需要留下多少石头。</li>
+          <li>素材优先刷「每个所需 AP」最低的 Free 本，活动商店优先换金素材。</li>
+          <li>AP 不要溢出：睡前把体力清到上限以下，是白嫖素材的第一步。</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <!-- 攒石 -->
+  <section class="view" id="view-quartz" data-view="quartz">
+    <div class="section-head">
+      <div>
+        <div class="eyebrow">QUARTZ PLAN</div>
+        <h1>攒石计划</h1>
+        <p>按千里眼把日服卡池换算成国服预计时间，并拆解每一颗石头的来源。</p>
+      </div>
+      <div class="offset-control">
+        <label for="confidence">目标把握</label>
+        <select id="confidence">
+          <option value="0.5">50%</option>
+          <option value="0.8">80%</option>
+          <option value="0.9" selected>90%</option>
+          <option value="0.95">95%</option>
+          <option value="1">保底</option>
+        </select>
+        <label for="offset">千里眼偏移</label>
+        <select id="offset">
+          <option value="0">同步（+0 月）</option>
+          <option value="6">+6 月</option>
+          <option value="9">+9 月</option>
+          <option value="12" selected>+12 月</option>
+          <option value="13">+13 月</option>
+        </select>
+      </div>
+    </div>
+
+    <div class="grid side">
+      <div class="panel form-panel">
+        <div class="panel-head"><h2>当前资产</h2></div>
+        <div class="field-row">
+          <label class="field"><span>圣晶石</span><input id="stones" type="number" min="0" step="1" /></label>
+          <label class="field"><span>呼符</span><input id="tickets" type="number" min="0" step="1" /></label>
+        </div>
+        <div class="field-row">
+          <label class="field"><span>付费石</span><input id="paid" type="number" min="0" step="1" /></label>
+          <label class="field"><span>当前保底计数</span><input id="pity" type="number" min="0" max="329" step="1" /></label>
+        </div>
+        <label class="field"><span>一次性额外收入（石头）</span><input id="extra" type="number" min="0" step="1" /></label>
+        <div class="hint">付费石用于每日单抽，本站暂不计入抽数，可自行加在额外收入里。</div>
+      </div>
+
+      <div class="panel form-panel">
+        <div class="panel-head">
+          <h2>每月收入假设</h2>
+          <div class="seg" id="incomePreset">
+            <button data-preset="casual">休闲</button>
+            <button data-preset="normal" class="is-active">正常</button>
+            <button data-preset="hardcore">全勤</button>
+          </div>
+        </div>
+        <div class="field-row">
+          <label class="field"><span>每日登录（石/天）</span><input data-income="loginPerDay" type="number" min="0" step="0.5" /></label>
+          <label class="field"><span>周常石头（/周）</span><input data-income="weeklyStones" type="number" min="0" step="1" /></label>
+        </div>
+        <div class="field-row">
+          <label class="field"><span>周常呼符（/周）</span><input data-income="weeklyTickets" type="number" min="0" step="1" /></label>
+          <label class="field"><span>活动石头（/月）</span><input data-income="eventStones" type="number" min="0" step="1" /></label>
+        </div>
+        <div class="field-row">
+          <label class="field"><span>活动呼符（/月）</span><input data-income="eventTickets" type="number" min="0" step="1" /></label>
+          <label class="field"><span>主线 / 幕间（/月）</span><input data-income="mainStones" type="number" min="0" step="1" /></label>
+        </div>
+        <label class="field"><span>维护 / 纪念（/月）</span><input data-income="maintStones" type="number" min="0" step="1" /></label>
+        <div class="income-total">合计约 <strong id="incomeTotal">—</strong> 石 / 月 · <span id="incomeTickets">—</span> 呼符 / 月</div>
+      </div>
+    </div>
+
+    <div class="section-sub">
+      <h2>目标卡池</h2>
+      <div class="manual-add">
+        <input id="manualTitle" type="text" placeholder="手动添加卡池（可选）" />
+        <input id="manualDate" type="date" />
+        <button class="btn small" id="btnManualBanner" type="button">添加</button>
+      </div>
+    </div>
+    <div id="bannerList" class="banner-list">
+      <div class="empty">正在读取千里眼卡池…</div>
+    </div>
+
+    <div class="panel summary-panel">
+      <div class="panel-head"><h2>结论</h2></div>
+      <div id="quartzSummary" class="summary-text">读取数据中…</div>
+    </div>
+  </section>
+
+  <!-- 素材 -->
+  <section class="view" id="view-materials" data-view="materials">
+    <div class="section-head">
+      <div>
+        <div class="eyebrow">MATERIALS</div>
+        <h1>素材规划</h1>
+        <p id="matServantName">选择从者后，列出灵基再临与技能 310 的全部素材，并匹配最高效 Free 本。</p>
+      </div>
+      <div class="section-actions">
+        <button class="btn small" id="btnCopyMats" type="button">复制清单</button>
+        <div class="seg" id="matTab">
+          <button data-mat="all" class="is-active">全部</button>
+          <button data-mat="ascension">灵基再临</button>
+          <button data-mat="skills">技能 310</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="grid three stats-row">
+      <div class="stat"><span>素材种类</span><strong id="statKinds">—</strong></div>
+      <div class="stat"><span>总计需求</span><strong id="statTotal">—</strong></div>
+      <div class="stat"><span>按当前效率需 AP</span><strong id="statAP">—</strong></div>
+    </div>
+
+    <div class="panel table-panel">
+      <div class="mat-head">
+        <span>素材</span><span>需求</span><span>已有</span><span>缺口</span><span>最高效获取</span><span>预计 AP</span>
+      </div>
+      <div id="matTable" class="mat-table">
+        <div class="empty">读取中…</div>
+      </div>
+    </div>
+
+    <div class="panel">
+      <div class="panel-head"><h2>获取策略</h2></div>
+      <div id="matSummary" class="summary-text">正在匹配 Free 本效率…</div>
+    </div>
+  </section>
+
+  <!-- 体力 -->
+  <section class="view" id="view-ap" data-view="ap">
+    <div class="section-head">
+      <div>
+        <div class="eyebrow">AP BUDGET</div>
+        <h1>体力规划</h1>
+        <p>按自回体 288 AP/天与苹果库存，倒推素材能否在最近卡池前刷完。</p>
+      </div>
+      <div class="deadline-chip" id="apDeadline">目标：最近 UP 池</div>
+    </div>
+
+    <div class="grid side">
+      <div class="panel form-panel">
+        <div class="panel-head"><h2>体力与苹果</h2></div>
+        <div class="field-row">
+          <label class="field"><span>当前 AP</span><input id="apCurrent" type="number" min="0" step="1" /></label>
+          <label class="field"><span>AP 上限</span><input id="apCap" type="number" min="1" step="1" /></label>
+        </div>
+        <div class="field-row">
+          <label class="field"><span>金苹果</span><input id="gold" type="number" min="0" step="1" /></label>
+          <label class="field"><span>银苹果</span><input id="silver" type="number" min="0" step="1" /></label>
+        </div>
+        <label class="field"><span>铜苹果</span><input id="bronze" type="number" min="0" step="1" /></label>
+        <div class="hint">金 / 银 / 铜苹果分别按 100% / 50% / 10% 的 AP 上限折算。</div>
+      </div>
+      <div class="panel">
+        <div class="panel-head"><h2>AP 总预算</h2></div>
+        <div class="ap-summary" id="apSummary">读取中…</div>
+      </div>
+    </div>
+
+    <div class="panel table-panel">
+      <div class="panel-head"><h2>素材刷取排期</h2></div>
+      <div class="mat-head ap-head">
+        <span>素材</span><span>缺口</span><span>预计 AP</span><span>自回体天数</span><span>每日素材</span><span>状态</span>
+      </div>
+      <div id="apSchedule" class="mat-table">
+        <div class="empty">等待素材数据…</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 模拟 -->
+  <section class="view" id="view-sim" data-view="sim">
+    <div class="section-head">
+      <div>
+        <div class="eyebrow">SUMMON SIM</div>
+        <h1>抽卡模拟</h1>
+        <p>含 330 抽确定召唤与十一连赠送，用来校准「多少抽心里有底」。</p>
+      </div>
+    </div>
+    <div class="grid side">
+      <div class="panel form-panel">
+        <div class="panel-head"><h2>参数</h2></div>
+        <div class="field-row">
+          <label class="field"><span>计划抽数</span><input id="simPulls" type="number" min="1" max="990" value="200" /></label>
+          <label class="field"><span>当前保底计数</span><input id="simPity" type="number" min="0" max="329" value="0" /></label>
+        </div>
+        <label class="field"><span>模拟次数</span><input id="simRuns" type="number" min="100" max="20000" step="100" value="5000" /></label>
+        <button class="btn primary block" id="btnSim" type="button">开始模拟</button>
+        <div class="hint">概率为单 UP 五星 0.8%；第 330 抽必出，出 UP 后计数重置。</div>
+      </div>
+      <div class="panel">
+        <div class="panel-head"><h2>结果</h2></div>
+        <div id="simResult" class="sim-result"><div class="empty">点击开始模拟</div></div>
+        <div class="sim-chart" id="simChart"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 数据 -->
+  <section class="view" id="view-about" data-view="about">
+    <div class="section-head">
+      <div>
+        <div class="eyebrow">DATA & NOTES</div>
+        <h1>数据与说明</h1>
+        <p>这是一个本地优先的规划工具，所有计算在浏览器完成。</p>
+      </div>
+    </div>
+    <div class="grid two">
+      <div class="panel">
+        <div class="panel-head"><h2>数据来源</h2></div>
+        <ul class="source-list" id="sourceList"></ul>
+        <div class="hint">从者与素材：Atlas Academy CN 数据；卡池千里眼与 Free 本效率：Mooncell（fgo.wiki）。</div>
+      </div>
+      <div class="panel">
+        <div class="panel-head"><h2>口径</h2></div>
+        <ul class="notes">
+          <li>国服预计时间 = 日服卡池时间 + 千里眼偏移，默认 +12 个月，仅作大致规划。</li>
+          <li>30 石 = 十一连；每 10 次召唤赠送 1 次，保底按 330 抽计算。</li>
+          <li>素材效率取 Mooncell「道具一览关卡」前三名，AP 为按掉率折算的期望值。</li>
+          <li>数据可能滞后，重要决策前请以游戏内公告为准。</li>
+        </ul>
+      </div>
+    </div>
+    <div class="panel">
+      <div class="panel-head"><h2>本地存档</h2></div>
+      <div class="save-actions">
+        <button class="btn" id="btnExport" type="button">导出规划 JSON</button>
+        <button class="btn" id="btnImport" type="button">导入规划</button>
+        <button class="btn danger" id="btnReset" type="button">恢复默认</button>
+        <input type="file" id="importFile" accept="application/json" hidden />
+      </div>
+      <div class="hint" id="saveHint">所有输入会自动保存在本机浏览器。</div>
+    </div>
+  </section>
+</main>
+
+<footer class="footer">
+  <span>迦勒底规划室 · 非官方工具</span>
+  <span>数据：Atlas Academy · Mooncell · Chaldea</span>
+  <span><a href="https://github.com/Swone05/fgo-quartz-planner" target="_blank" rel="noreferrer noopener">GitHub 仓库</a> · <span id="footUpdated">—</span></span>
+</footer>
+
+<!-- 从者选择弹窗 -->
+<div class="modal" id="servantModal" hidden>
+  <div class="modal-backdrop" data-close-modal></div>
+  <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+    <div class="modal-head">
+      <h2 id="modalTitle">选择从者</h2>
+      <button class="icon-btn" type="button" data-close-modal aria-label="关闭">×</button>
+    </div>
+    <div class="search-row">
+      <input id="svtSearch" type="search" placeholder="输入中文名，例如：摩根 / 奥伯龙 / 阿尔托莉雅" autocomplete="off" />
+      <button class="btn primary" id="btnSearch" type="button">搜索</button>
+    </div>
+    <div class="roster" id="rosterChips"></div>
+    <div class="search-hint">支持中文名、<b>外号/简称</b>与拼音，例如：王姐、蛾子、妖兰、术呆、烟雾镜、yaolan；搜索范围包含<b>国服未实装</b>的日服从者。</div>
+    <div class="search-status" id="searchStatus">输入名字后搜索，数据来自 Atlas Academy 与 Mooncell。</div>
+    <div class="search-results" id="svtResults"></div>
+    <div class="modal-foot">
+      <button class="btn" type="button" id="btnOffline">使用内置摩根数据</button>
+      <span class="hint">离线时仅内置示例从者。</span>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script type="module" src="app.js"></script>
+</body>
+</html>
