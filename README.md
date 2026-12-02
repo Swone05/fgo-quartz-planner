@@ -2,6 +2,9 @@
 
 一个纯前端的 FGO 国服 B 服规划网页：选一位从者，自动读取「千里眼」卡池、素材需求和 Free 本效率，算出攒石来源、抽卡概率与 AP 预算。
 
+**在线地址**：<https://swone05.github.io/fgo-quartz-planner/>  
+**仓库**：<https://github.com/Swone05/fgo-quartz-planner>
+
 ## 运行
 
 浏览器直接打开 `index.html` 会因 ES Module 的同源限制而失败，需要起一个本地静态服务器：
